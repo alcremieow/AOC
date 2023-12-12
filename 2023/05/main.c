@@ -3,11 +3,13 @@
 #include <string.h>
 #include <stdint.h>
 #include <inttypes.h>
+#include <sys/time.h>
 
 #include "../util/readinput.h"
 #include "../util/utility.h"
 
 #include "main.h"
+
 
 const int SEED_LENGTH = 20;
 
@@ -23,8 +25,29 @@ int main(int argc, char *argv[])
     printf("%s with %s\n", argv[0], argv[1]);
     readinput(lines, &lineCount, argv[1]);
 
-    printf("task one: %llu\n", taskone(lines, lineCount));
-    printf("task two: %llu\n", tasktwo(lines, lineCount));
+    struct timeval start, stop;
+    double secs = 0;
+    long minutes = 0;
+
+    gettimeofday(&start, NULL);
+    uint64_t t1 = taskone(lines, lineCount);
+    gettimeofday(&stop, NULL);
+    secs = (double)(stop.tv_sec - start.tv_sec);
+    minutes = (long)(secs / 60);
+    secs = (long)secs % 60;
+    secs += (double)(stop.tv_usec - start.tv_usec) / 1000000;
+
+    printf("task one: %llu (completed in %dmin %fs)\n", t1, minutes, secs);
+
+    gettimeofday(&start, NULL);
+    uint64_t t2 = tasktwo(lines, lineCount);
+    gettimeofday(&stop, NULL);
+    secs = (double)(stop.tv_sec - start.tv_sec);
+    minutes = (long)(secs / 60);
+    secs = (long)secs % 60;
+    secs += (double)(stop.tv_usec - start.tv_usec) / 1000000;
+
+    printf("task two: %llu (completed in %dmin %fs)\n", t2, minutes, secs);
 }
 
 uint64_t taskone(char *lines[], int linecount)
@@ -99,7 +122,6 @@ int convert(char *map[], int maplines, uint64_t *seeds, uint64_t arrSize)
 
     for (int i = 0; i < maplines; i++)
     {
-        printf("\t map %d / %d\n", i, maplines);
         int c = 0;
         uint64_t destination = getNumberByIndexUint_t64(map[i], &c, &numLen);
         uint64_t source = getNumberByIndexUint_t64(map[i], &c, &numLen);
@@ -145,7 +167,6 @@ uint64_t tasktwo(char *lines[], int linecount)
     uint64_t *seeds = (uint64_t *)malloc(length * sizeof(uint64_t));
     printf("size of array in GB (poor RAM): %f\n", (length * sizeof(uint64_t)) * 1.0E-9);
 
-
     int index = 0;
     for (int i = 7; i < strlen(lines[0]);)
     {
@@ -163,7 +184,6 @@ uint64_t tasktwo(char *lines[], int linecount)
     char first;
     for (int i = 2; i < linecount; i++)
     {
-        printf("line %d / %d\n", i, linecount);
         first = lines[i][0];
         char last;
         if (strlen(lines[i]) > 1)

@@ -34,36 +34,26 @@ fn main() {
 }
 
 pub fn p1(input: &str) -> u32 {
-    let mut occurences = HashMap::new();
-    for num in input.lines() {
-        occurences
-            .entry(num.trim())
-            .and_modify(|counter| *counter += 1)
-            .or_insert(1);
-    }
-
-    occurences
+    input
+        .lines()
+        .map(|num| num.trim().parse::<u32>().unwrap())
+        .counts()
         .iter()
         .sorted_by(|a, b| b.1.cmp(a.1))
         .take(3)
-        .map(|(k, _)| k.parse::<u32>().unwrap())
+        .map(|(num, _)| num)
         .product()
 }
 
 pub fn p2(input: &str) -> u32 {
-    let mut occurences = HashMap::new();
-    for num in input.lines() {
-        occurences
-            .entry(num.trim())
-            .and_modify(|counter| *counter += 1)
-            .or_insert(1);
-    }
-
-    occurences
+    input
+        .lines()
+        .map(|num| num.trim().parse::<u32>().unwrap())
+        .counts()
         .iter()
         .sorted_by(|a, b| a.1.cmp(b.1))
         .take(3)
-        .map(|(k, _)| k.parse::<u32>().unwrap())
+        .map(|(num, _)| num)
         .product()
 }
 

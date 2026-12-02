@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::ops::Rem;
 use std::time::Instant;
 use std::{fs::File, io::Read};
 
@@ -35,79 +36,51 @@ fn main() {
 }
 
 pub fn p1(input: &str) -> u32 {
-    // get a hashmap of the distance from every char to every char
-    let distances = "roygbv"
-        .repeat(2)
-        .chars()
-        .enumerate()
-        .combinations(2)
-        .map(|v| (v[1].0 - v[0].0, (v[0].1, v[1].1)))
-        .fold(
-            HashMap::<(char, char), usize>::new(),
-            |mut hmap, (d, (c1, c2))| {
-                hmap.entry((c1, c2))
-                    .and_modify(|e| *e = (*e).min(d))
-                    .or_insert(d);
-                hmap
-            },
-        );
-
-    // walk from char to char while summing up the distances walked
     input
         .trim()
         .chars()
         .fold((0, 'r'), |(score, current), char| {
-            (score + distances.get(&(current, char)).unwrap(), char)
+            (
+                if char == current {
+                    6
+                } else {
+                    ("roygbv".chars().position(|v| v == char).unwrap() as i32
+                        - "roygbv".chars().position(|v| v == current).unwrap() as i32)
+                        .rem_euclid(6)
+                } + score,
+                char,
+            )
         })
         .0 as u32
 }
 
 pub fn p2(input: &str) -> u32 {
-    // get a hashmap of the distance from every char to every char
-    let distances = "roygbv"
-        .repeat(2)
+    input
+        .trim()
         .chars()
-        .enumerate()
-        .combinations(2)
-        .map(|v| (v[1].0 - v[0].0, (v[0].1, v[1].1)))
-        .fold(
-            HashMap::<(char, char), usize>::new(),
-            |mut hmap, (d, (c1, c2))| {
-                hmap.insert((c1, c2), d);
-                hmap
-            },
-        );
-
-    // calculate the score ignoring the character changes, e.g. for royyybb calculate scores for y->y->y,b->b
-    let mut unique = input.trim().chars().counts();
-    let score: usize = unique.values().map(|v| (v - 1) * 6).sum();
-
-    // calculate the order for the changes, so for royyybb determine order of royb, which is rbyo
-    let mut order = vec!['r'];
-    let mut current = 'r';
-    while unique.len() > 1 {
-        unique.remove(&current);
-        current = *unique
-            .iter()
-            .map(|v| (v, distances.get(&(current, *v.0)).unwrap()))
-            .max_by_key(|v| v.1)
-            .unwrap()
-            .0
-            .0;
-        order.push(current);
-    }
-
-    // calculate the score of changes and add that to the score of non-changes
-    (order
-        .iter()
+        .unique()
+        .sorted_by_key(|c| "oygbvr".chars().position(|v| v == *c).unwrap())
+        .rev()
         .fold((0, 'r'), |(score, current), char| {
             (
-                score + distances.get(&(current, *char)).unwrap_or(&0),
-                *char,
+                if char == current {
+                    6
+                } else {
+                    ("roygbv".chars().position(|v| v == char).unwrap() as i32
+                        - "roygbv".chars().position(|v| v == current).unwrap() as i32)
+                        .rem_euclid(6)
+                } + score,
+                char,
             )
         })
-        .0
-        + score) as u32
+        .0 as u32
+        + input
+            .trim()
+            .chars()
+            .counts()
+            .values()
+            .map(|v| ((v - 1) * 6) as u32)
+            .sum::<u32>()
 }
 
 #[cfg(test)]

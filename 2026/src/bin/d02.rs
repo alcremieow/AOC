@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-use std::ops::Rem;
 use std::time::Instant;
 use std::{fs::File, io::Read};
 
@@ -44,8 +42,8 @@ pub fn p1(input: &str) -> u32 {
                 if char == current {
                     6
                 } else {
-                    ("roygbv".chars().position(|v| v == char).unwrap() as i32
-                        - "roygbv".chars().position(|v| v == current).unwrap() as i32)
+                    ("roygbv".find(char).unwrap() as i32
+                        - "roygbv".find(current).unwrap() as i32)
                         .rem_euclid(6)
                 } + score,
                 char,
@@ -58,29 +56,20 @@ pub fn p2(input: &str) -> u32 {
     input
         .trim()
         .chars()
-        .unique()
-        .sorted_by_key(|c| "oygbvr".chars().position(|v| v == *c).unwrap())
+        .sorted_by_key(|c| "oygbvr".find(*c).unwrap())
         .rev()
         .fold((0, 'r'), |(score, current), char| {
             (
                 if char == current {
                     6
                 } else {
-                    ("roygbv".chars().position(|v| v == char).unwrap() as i32
-                        - "roygbv".chars().position(|v| v == current).unwrap() as i32)
+                    ("roygbv".find(char).unwrap() as i32
+                        - "roygbv".find(current).unwrap() as i32)
                         .rem_euclid(6)
                 } + score,
                 char,
             )
-        })
-        .0 as u32
-        + input
-            .trim()
-            .chars()
-            .counts()
-            .values()
-            .map(|v| ((v - 1) * 6) as u32)
-            .sum::<u32>()
+        }).0 as u32
 }
 
 #[cfg(test)]

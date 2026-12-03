@@ -90,20 +90,20 @@ pub fn p2(input: &str) -> u32 {
                 continue;
             }
 
-            for dy in 0..(grid.len() - y) as isize {
-                for dx in 1..(grid[y].len() - x) as isize {
-                    if [
-                        (y as isize, x as isize),
-                        (y as isize + dy, x as isize + dx),
-                        (y as isize + dy + dx, x as isize + dx - dy),
-                        (y as isize + dx, x as isize - dy),
-                    ]
-                    .iter()
-                    .all(|(y_, x_)| {
-                        (*y_ as usize) < grid.len()
-                            && (*x_ as usize) < grid[y].len()
-                            && grid[*y_ as usize][*x_ as usize] == '#'
-                    }) {
+            for dy in 0..(grid.len() - y) {
+                for dx in 1..(grid[y].len() - x) {
+                    if x >= dy
+                        && [
+                            (y, x),
+                            (y + dy, x + dx),
+                            (y + dy + dx, x + dx - dy),
+                            (y + dx, x - dy),
+                        ]
+                        .iter()
+                        .all(|(y_, x_)| {
+                            (*y_) < grid.len() && (*x_) < grid[y].len() && grid[*y_][*x_] == '#'
+                        })
+                    {
                         squares += 1;
                     }
                 }

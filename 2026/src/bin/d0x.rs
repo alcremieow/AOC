@@ -33,13 +33,13 @@ fn main(){
 }
 
 
-pub fn p1(input: &str) -> i32{
+pub fn p1(input: &str) -> u32{
 
 
     return 0;
 }
 
-pub fn p2(input: &str) -> i32{
+pub fn p2(input: &str) -> u32{
 
 
     return 0;

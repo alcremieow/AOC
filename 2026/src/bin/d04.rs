@@ -38,35 +38,42 @@ pub fn p1(input: &str) -> u32 {
         .lines()
         .map(|l| l.trim().chars().collect_vec())
         .map(|code| {
+            // count up
             (1..=code.len())
                 .filter_map(|i| {
+                    // split barcode into chunks of size i and compare previous chunk result with the next
+                    // first "previous" chunk result only consists of ?
                     code.chunks(i).try_fold((i, "?".repeat(i)), |acc, e| {
                         let fst = acc.1;
                         let mut snd = e.iter().collect::<String>();
+                        
+                        // pad last chunk with ? to match length
                         while fst.len() != snd.len() {
                             snd.push('?');
                         }
 
-                        let new = fst.chars().zip(snd.chars()).map(|(a, b)| {
-                            if a == '?' && b == '?' {
-                                Some('?')
-                            } else if a == '?' || a == b {
-                                Some(b)
-                            } else if b == '?' {
-                                Some(a)
-                            } else {
-                                // this is bad
-                                None
-                            }
-                        });
-
-                        if new.clone().any(|meow| meow.is_none()) {
-                            None
-                        } else {
-                            Some((acc.0, new.map(|meow| meow.unwrap()).collect::<String>()))
-                        }
+                        // compare chunks by replacing ? with letter if present and failing if two different letters are present in the same spot
+                        fst.chars()
+                            .zip(snd.chars())
+                            .map(|(a, b)| {
+                                if a == '?' && b == '?' {
+                                    Some('?')
+                                } else if a == '?' || a == b {
+                                    Some(b)
+                                } else if b == '?' {
+                                    Some(a)
+                                } else {
+                                    // fail
+                                    None
+                                }
+                            })
+                            // return String (new chunk) or None if present
+                            .collect::<Option<String>>()
+                            // return (i, new chunk) or None
+                            .map(|new| (acc.0, new))
                     })
                 })
+                // None's get ignored by filter_map so the first value has to be the minimum working length
                 .next()
                 .expect("there has to be a solution for each barcode")
                 .0

@@ -32,68 +32,50 @@ fn main() {
     println!("Part 2 solution in: {:.2?}", elapsed);
     println!("{}", p2result);
 }
-const COLORS: &str = "roygbv";
-
-fn matches_barcode(barcode: &[char], test: &str) -> bool {
-    if test.is_empty() || test.len() > barcode.len() {
-        return false;
-    }
-    let res = test
-        .chars()
-        .cycle()
-        .zip(barcode.iter())
-        .all(|(t, b)| *b == '?' || t == *b);
-    // println!("{}, {}, {}", barcode.iter().collect::<String>(), test, res);
-    res
-}
-
-fn rec(barcode: &Vec<char>, current: &mut String, smallest: &mut String) -> bool {
-    if matches_barcode(barcode, current) {
-        if smallest.is_empty() || current.len() < smallest.len() {
-            *smallest = current.clone();
-        }
-        return true;
-    }
-    if current.len() >= barcode.len() {
-        return false;
-    }
-    if let c = barcode[current.len()]
-        && c != '?'
-    {
-        (*current).push(c);
-        return rec(barcode, current, smallest);
-    } else {
-        for c in COLORS.chars() {
-            let before = current.clone();
-            (*current).push(c);
-            rec(barcode, current, smallest);
-            *current = before.clone();
-        }
-    }
-
-    return false;
-}
 
 pub fn p1(input: &str) -> u32 {
     input
         .lines()
         .map(|l| l.trim().chars().collect_vec())
         .map(|code| {
-            let mut smallest = String::from("");
-            rec(&code, &mut String::from(""), &mut smallest);
-            // println!(
-            //     "{} {} {}\n------------",
-            //     code.iter().collect::<String>(),
-            //     smallest,
-            //     smallest.len()
-            // );
-            smallest.len() as u32
+            (1..=code.len())
+                .filter_map(|i| {
+                    code.chunks(i).try_fold((i, "?".repeat(i)), |acc, e| {
+                        let fst = acc.1;
+                        let mut snd = e.iter().collect::<String>();
+                        while fst.len() != snd.len() {
+                            snd.push('?');
+                        }
+
+                        let new = fst.chars().zip(snd.chars()).map(|(a, b)| {
+                            if a == '?' && b == '?' {
+                                Some('?')
+                            } else if a == '?' || a == b {
+                                Some(b)
+                            } else if b == '?' {
+                                Some(a)
+                            } else {
+                                // this is bad
+                                None
+                            }
+                        });
+
+                        if new.clone().any(|meow| meow.is_none()) {
+                            None
+                        } else {
+                            Some((acc.0, new.map(|meow| meow.unwrap()).collect::<String>()))
+                        }
+                    })
+                })
+                .next()
+                .expect("there has to be a solution for each barcode")
+                .0
         })
-        .sum()
+        .sum::<usize>() as u32
 }
 
 pub fn p2(input: &str) -> u32 {
-    return 0;
+    p1(&input.lines().map(|l| l.trim()).join(""))
 }
 
 #[cfg(test)]
@@ -115,8 +97,21 @@ mod test {
 
     #[test]
     fn test_part2() {
-        let expected = 0;
-        let example = r"";
+        let expected = 16;
+        let example = r"rro??
+        ?g
+        ?g???
+        ??r?????
+        ??g?
+        ??
+        yy?v?o
+        ???v
+        b?g??
+        ?y??v?or
+        ????r?o
+        ??
+        ?????
+        ?r??v?r";
         assert_eq!(p2(example), expected);
     }
 }
